@@ -1,1 +1,0 @@
-Put your client jar here and name it: gooba-client.jar

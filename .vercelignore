@@ -1,0 +1,20 @@
+# Files that must never be uploaded to Vercel.
+node_modules
+.next
+.git
+.vercel
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+yarn-error.log*
+.DS_Store
+
+# Docs/source archives that would only slow the upload.
+*.zip
+AGENTS.md
+
+# NOTE: public/downloads/Gooba-Client.jar is intentionally NOT ignored.
+# The client JAR is a build artifact of the site and has to be deployed,
+# otherwise /api/download has nothing to serve.

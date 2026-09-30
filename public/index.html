@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%238a2be2'/><text x='50' y='68' font-size='58' font-weight='900' text-anchor='middle' fill='white'>G</text></svg>">
 <link rel="stylesheet" href="/style.css">
 </head><body id="top">
+<div class="ann" id="ann" style="display:none"></div>
 <nav><div class="w">
 <a class="brand" href="#top"><b>GOOBA</b> CLIENT</a>
 <a class="l" href="#features">Features</a><a class="l" href="#showcase">Showcase</a><a class="l" href="#install">Installation</a><a class="l" href="#faq">FAQ</a>
@@ -69,8 +70,9 @@
 
 <script>
 fetch('/api/latest').then(r=>r.json()).then(d=>{
+  if(d.announcement){const a=document.getElementById('ann');a.textContent=d.announcement;a.style.display='block';}
   if(!d.available)return;
-  document.getElementById('ver').textContent=d.name+' · '+(d.size/1048576).toFixed(1)+' MB · updated '+new Date(d.uploadedAt).toLocaleDateString();
+  document.getElementById('ver').textContent=(d.version?d.version+' · ':'')+d.name+' · '+(d.size/1048576).toFixed(1)+' MB · updated '+new Date(d.uploadedAt).toLocaleDateString();
 }).catch(()=>{});
 </script>
 </body></html>

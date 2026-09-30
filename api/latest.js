@@ -1,15 +1,14 @@
-import { latestJar } from './_lib.js';
+import { latestJar, cleanName, getConfig } from './_lib.js';
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
   try {
-    const jar = await latestJar();
-    res.setHeader('Cache-Control', 'no-store');
-    if (!jar) return res.status(200).json({ available: false });
+    const [jar, cfg] = await Promise.all([latestJar(), getConfig()]);
+    const announcement = cfg.announcement || '';
+    if (!jar) return res.status(200).json({ available: false, announcement });
     res.status(200).json({
-      available: true,
-      name: jar.pathname.replace('client/', '').replace(/-[A-Za-z0-9]{20,}(?=\.jar$)/, ''),
-      size: jar.size,
-      uploadedAt: jar.uploadedAt,
+      available: true, name: cleanName(jar.pathname), size: jar.size,
+      uploadedAt: jar.uploadedAt, version: cfg.version || '', announcement,
     });
   } catch {
     res.status(200).json({ available: false });

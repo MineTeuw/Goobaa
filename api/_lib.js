@@ -8,9 +8,24 @@ export function checkPassword(input) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export async function latestJar() {
+export async function allJars() {
   const { blobs } = await list({ prefix: 'client/' });
   const jars = blobs.filter((b) => b.pathname.toLowerCase().endsWith('.jar'));
   jars.sort((x, y) => new Date(y.uploadedAt) - new Date(x.uploadedAt));
-  return jars[0] || null;
+  return jars;
+}
+
+export async function latestJar() {
+  return (await allJars())[0] || null;
+}
+
+export const cleanName = (p) => p.replace('client/', '').replace(/-[A-Za-z0-9]{20,}(?=\.jar$)/, '');
+
+export async function getConfig() {
+  try {
+    const { blobs } = await list({ prefix: 'config/site.json' });
+    if (!blobs[0]) return {};
+    const r = await fetch(blobs[0].url + '?t=' + Date.now());
+    return await r.json();
+  } catch { return {}; }
 }

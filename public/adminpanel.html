@@ -4,34 +4,85 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Admin — Gooba Client</title><link rel="stylesheet" href="/style.css">
 </head><body>
-<div class="w" style="max-width:520px;padding-top:80px">
-<div class="card">
-<div class="tag">ADMIN PANEL</div><h2>Upload <i>client jar</i></h2>
-<p class="sub">The newest uploaded .jar becomes the file the Download button serves.</p>
-<label>Admin password</label><input id="pw" type="password" autocomplete="current-password">
-<label>Jar file</label><input id="file" type="file" accept=".jar">
+<div class="w" style="max-width:600px;padding:60px 20px">
+<div class="card" id="setup" style="margin-bottom:16px"><div class="tag">SETUP CHECK</div><div id="chk" class="meta">Checking…</div></div>
+
+<div class="card" id="login"><div class="tag">ADMIN PANEL</div><h2>Log <i>in</i></h2>
+<input id="pw" type="password" placeholder="Admin password" autocomplete="current-password">
+<button class="btn" id="in">Log in</button><div id="lmsg" class="er"></div></div>
+
+<div id="panel" style="display:none">
+<div class="card"><div class="tag">UPLOAD</div><h2>New <i>client jar</i></h2>
+<p class="sub">The newest uploaded .jar is what the Download button serves.</p>
+<input id="file" type="file" accept=".jar">
 <button class="btn" id="go">Upload</button>
-<div id="msg"></div>
-<div class="meta" id="cur">Loading current file…</div>
-</div>
-<p class="meta"><a href="/">← Back to site</a></p>
-</div>
+<div class="bar" id="bar"><i id="bi"></i></div><div id="msg"></div></div>
+
+<div class="card" style="margin-top:16px"><div class="tag">VERSIONS</div><h2>Uploaded <i>files</i></h2>
+<p class="sub">Delete the newest file to roll back to the previous one.</p><div id="jars" class="meta">Loading…</div></div>
+
+<div class="card" style="margin-top:16px"><div class="tag">SITE</div><h2>Version &amp; <i>announcement</i></h2>
+<label>Version label (shown under the download button)</label><input type="text" id="ver" maxlength="40" placeholder="v1.2.0">
+<label>Announcement banner (leave empty to hide)</label><textarea id="ann" rows="2" maxlength="300" placeholder="New update out now!"></textarea>
+<button class="btn" id="save">Save</button><div id="smsg"></div></div>
+
+<p class="meta"><a href="/">← Back to site</a> · <a href="#" id="out">Log out</a></p>
+</div></div>
 <script type="module">
 import { upload } from 'https://esm.sh/@vercel/blob@1.0.0/client';
-const $=id=>document.getElementById(id), msg=$('msg');
-const say=(t,c)=>{msg.textContent=t;msg.className=c||''};
-async function cur(){try{const d=await (await fetch('/api/latest')).json();
- $('cur').textContent=d.available?`Current: ${d.name} (${(d.size/1048576).toFixed(1)} MB, ${new Date(d.uploadedAt).toLocaleString()})`:'No jar uploaded yet.';}catch{$('cur').textContent='';}}
-cur();
+const $=id=>document.getElementById(id);
+const say=(el,t,c)=>{$(el).textContent=t;$(el).className=c||''};
+let pw=sessionStorage.getItem('gpw')||'';
+const api=async(action,extra={})=>{
+  const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,action,...extra})});
+  const d=await r.json().catch(()=>({error:'Bad server response'}));
+  if(!r.ok)throw new Error(d.error||'Request failed');return d;
+};
+const mb=n=>(n/1048576).toFixed(1)+' MB';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+fetch('/api/status').then(r=>r.json()).then(s=>{
+  $('chk').innerHTML=
+   `<div class="chk ${s.blob?'ok':'er'}">Blob store connected${s.blob?'':' — Vercel → Storage → Create Blob → connect to project, then redeploy'}</div>`+
+   `<div class="chk ${s.password?'ok':'er'}">ADMIN_PASSWORD set${s.password?'':' — Vercel → Settings → Environment Variables, then redeploy'}</div>`;
+  if(s.blob&&s.password)$('setup').style.display='none';
+}).catch(()=>{$('chk').textContent='Could not reach /api/status (are the API routes deployed?)'});
+
+async function load(){
+  try{
+    const d=await api('list');
+    $('jars').innerHTML=d.jars.length?d.jars.map((j,i)=>`<div class="row2"><span>${esc(j.name)}${i?'':'<b class="pill">CURRENT</b>'}<small>${mb(j.size)} · ${new Date(j.uploadedAt).toLocaleString()}</small></span><button class="btn s" data-u="${esc(j.url)}">Delete</button></div>`).join(''):'No jars uploaded yet.';
+    $('ver').value=d.config.version||'';$('ann').value=d.config.announcement||'';
+  }catch(e){$('jars').textContent=e.message}
+}
+async function enter(){
+  try{await api('login');sessionStorage.setItem('gpw',pw);$('login').style.display='none';$('panel').style.display='block';load();}
+  catch(e){sessionStorage.removeItem('gpw');$('login').style.display='block';$('panel').style.display='none';say('lmsg',e.message,'er');}
+}
+$('in').onclick=()=>{pw=$('pw').value;enter()};
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('in').click()};
+$('out').onclick=e=>{e.preventDefault();sessionStorage.removeItem('gpw');location.reload()};
+if(pw)enter();
+
+$('jars').onclick=async e=>{
+  const u=e.target.dataset.u;if(!u||!confirm('Delete this file?'))return;
+  try{await api('delete',{url:u});load()}catch(er){alert(er.message)}
+};
+$('save').onclick=async()=>{
+  try{await api('saveConfig',{version:$('ver').value,announcement:$('ann').value});say('smsg','Saved.','ok')}
+  catch(e){say('smsg',e.message,'er')}
+};
 $('go').onclick=async()=>{
- const f=$('file').files[0], pw=$('pw').value;
- if(!pw)return say('Enter the admin password.','er');
- if(!f||!f.name.toLowerCase().endsWith('.jar'))return say('Choose a .jar file.','er');
- $('go').disabled=true;say('Uploading…');
- try{
-  await upload('client/'+f.name.replace(/[^\w.\-]/g,'_'),f,{access:'public',handleUploadUrl:'/api/upload',clientPayload:pw,multipart:f.size>50e6});
-  say('Uploaded! The download button now serves this file.','ok');cur();
- }catch(e){say(e.message||'Upload failed','er');}
- $('go').disabled=false;
+  const f=$('file').files[0];
+  if(!f||!f.name.toLowerCase().endsWith('.jar'))return say('msg','Choose a .jar file.','er');
+  $('go').disabled=true;say('msg','Uploading…');$('bar').style.display='block';
+  try{
+    await upload('client/'+f.name.replace(/[^\w.\-]/g,'_'),f,{access:'public',handleUploadUrl:'/api/upload',clientPayload:pw,multipart:f.size>50e6,
+      onUploadProgress:p=>{$('bi').style.width=p.percentage+'%'}});
+    say('msg','Uploaded! The download button now serves this file.','ok');load();
+  }catch(e){
+    say('msg',/client token/i.test(e.message)?'Server refused the upload. Check the setup check above (Blob store + ADMIN_PASSWORD), then redeploy.':(e.message||'Upload failed'),'er');
+  }
+  $('go').disabled=false;
 };
 </script></body></html>

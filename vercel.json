@@ -1,0 +1,5 @@
+{
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/adminpanel", "destination": "/adminpanel.html" }],
+  "headers": [{ "source": "/adminpanel", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+}

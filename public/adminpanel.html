@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — Gooba Client</title><link rel="stylesheet" href="/style.css">
+</head><body>
+<div class="w" style="max-width:520px;padding-top:80px">
+<div class="card">
+<div class="tag">ADMIN PANEL</div><h2>Upload <i>client jar</i></h2>
+<p class="sub">The newest uploaded .jar becomes the file the Download button serves.</p>
+<label>Admin password</label><input id="pw" type="password" autocomplete="current-password">
+<label>Jar file</label><input id="file" type="file" accept=".jar">
+<button class="btn" id="go">Upload</button>
+<div id="msg"></div>
+<div class="meta" id="cur">Loading current file…</div>
+</div>
+<p class="meta"><a href="/">← Back to site</a></p>
+</div>
+<script type="module">
+import { upload } from 'https://esm.sh/@vercel/blob@1.0.0/client';
+const $=id=>document.getElementById(id), msg=$('msg');
+const say=(t,c)=>{msg.textContent=t;msg.className=c||''};
+async function cur(){try{const d=await (await fetch('/api/latest')).json();
+ $('cur').textContent=d.available?`Current: ${d.name} (${(d.size/1048576).toFixed(1)} MB, ${new Date(d.uploadedAt).toLocaleString()})`:'No jar uploaded yet.';}catch{$('cur').textContent='';}}
+cur();
+$('go').onclick=async()=>{
+ const f=$('file').files[0], pw=$('pw').value;
+ if(!pw)return say('Enter the admin password.','er');
+ if(!f||!f.name.toLowerCase().endsWith('.jar'))return say('Choose a .jar file.','er');
+ $('go').disabled=true;say('Uploading…');
+ try{
+  await upload('client/'+f.name.replace(/[^\w.\-]/g,'_'),f,{access:'public',handleUploadUrl:'/api/upload',clientPayload:pw,multipart:f.size>50e6});
+  say('Uploaded! The download button now serves this file.','ok');cur();
+ }catch(e){say(e.message||'Upload failed','er');}
+ $('go').disabled=false;
+};
+</script></body></html>

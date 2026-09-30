@@ -15,15 +15,15 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   downloadDescription:
     "Gooba Client is a lightweight Fabric client for Minecraft Java Edition. Drop the JAR into your mods folder and launch the Fabric profile.",
   releaseNotes:
-    "Initial public release.\n• Fabric module framework\n• Configurable HUD and interface\n• Combat, movement, visual and utility modules\n• In-game config GUI",
-  discordUrl: "https://discord.gg/goobaclient",
+    "Initial public release.\nâ€¢ Fabric module framework\nâ€¢ Configurable HUD and interface\nâ€¢ Combat, movement, visual and utility modules\nâ€¢ In-game config GUI",
+  discordUrl: "https://discord.gg/TU9bHXyxQk",
   announcement: {
     enabled: false,
-    text: "Gooba Client v1.0.0 is live — download the latest build.",
+    text: "Gooba Client v1.0.0 is live â€” download the latest build.",
     link: "/download",
   },
   socials: [
-    { label: "Discord", url: "https://discord.gg/goobaclient" },
+    { label: "Discord", url: "https://discord.gg/TU9bHXyxQk" },
     { label: "Fabric", url: "https://fabricmc.net/use/installer/" },
   ],
   supportContact: "Ask in the Gooba Client Discord",
@@ -39,7 +39,7 @@ export const DEFAULT_RELEASES: Release[] = [
     fileSize: null,
     releaseDate: "2026-01-01",
     notes:
-      "Initial public release.\n• Fabric module framework\n• Configurable HUD and interface\n• Combat, movement, visual and utility modules\n• In-game config GUI",
+      "Initial public release.\nâ€¢ Fabric module framework\nâ€¢ Configurable HUD and interface\nâ€¢ Combat, movement, visual and utility modules\nâ€¢ In-game config GUI",
     published: true,
     featured: true,
   },

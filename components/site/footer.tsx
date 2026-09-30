@@ -23,7 +23,7 @@ export default function Footer({ settings, release }: FooterProps) {
       <div className="container-page">
         <div className="grid gap-10 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <div>
-            <Logo width={140} />
+            <Logo label={settings.clientName} className="text-[26px]" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist-400">
               {settings.clientName} — a modern Minecraft client for Fabric. Free, open configuration, and
               built for Minecraft Java Edition {release.minecraftVersion}.

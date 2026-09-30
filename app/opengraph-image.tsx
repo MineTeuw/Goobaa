@@ -50,11 +50,40 @@ export default async function OpengraphImage() {
           Minecraft Java Edition · Fabric mod
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ fontSize: 104, fontWeight: 700, letterSpacing: -2, display: "flex" }}>
-            Gooba Client
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+          <div
+            style={{
+              fontSize: 116,
+              fontWeight: 700,
+              letterSpacing: 4,
+              display: "flex",
+              color: "#c084fc",
+              textShadow: "0 0 28px rgba(156,31,240,0.85), 0 0 70px rgba(140,20,224,0.6)",
+            }}
+          >
+            GOOBAA
           </div>
-          <div style={{ fontSize: 36, color: "#d8caf0", display: "flex" }}>
+          <div
+            style={{
+              fontSize: 44,
+              fontWeight: 600,
+              letterSpacing: 30,
+              textIndent: 30,
+              display: "flex",
+              color: "#ffffff",
+            }}
+          >
+            CLIENT
+          </div>
+          <div
+            style={{
+              marginTop: 22,
+              fontSize: 34,
+              color: "#d8caf0",
+              display: "flex",
+              textAlign: "center",
+            }}
+          >
             A modern Minecraft client built for Fabric {release?.minecraftVersion ?? "1.21.11"}
           </div>
         </div>

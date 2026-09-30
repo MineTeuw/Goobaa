@@ -11,7 +11,7 @@ export default function NotFound() {
       </div>
 
       <div className="panel max-w-lg p-8 text-center sm:p-10">
-        <Logo width={132} className="mx-auto" />
+        <Logo className="mx-auto text-[30px]" />
         <p className="mt-8 font-display text-5xl font-semibold tracking-tight text-mist-50">404</p>
         <h1 className="mt-3 font-display text-lg font-semibold text-mist-100">This page does not exist</h1>
         <p className="mt-2.5 text-sm leading-relaxed text-mist-400">

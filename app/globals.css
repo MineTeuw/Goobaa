@@ -179,6 +179,75 @@ body {
     0 0 120px -30px rgb(156 31 240 / 0.5);
 }
 
+/* --------------------------------------------------------------- wordmark */
+/* "GOOBAA" glowing purple over "CLIENT" in white. One font-size drives both
+   lines, so the lockup can be sized with any Tailwind text-* class. */
+
+.wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  font-family: var(--font-display);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.wordmark-top {
+  font-size: 1em;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-indent: 0.055em;
+  color: var(--color-gooba-500);
+}
+
+.wordmark-bottom {
+  margin-top: 0.34em;
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: 0.46em;
+  /* cancels the trailing letter-space so CLIENT sits centred under GOOBAA */
+  text-indent: 0.46em;
+  color: #fff;
+}
+
+/* Gradient + glow only where the browser can clip text to a background,
+   otherwise the solid colour above stays visible. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .wordmark-top {
+    background-image: linear-gradient(180deg, #dcb4ff 0%, #b45cf7 38%, #9c1ff0 68%, #7c12c8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter:
+      drop-shadow(0 0 6px rgb(156 31 240 / 0.55))
+      drop-shadow(0 0 18px rgb(140 20 224 / 0.45))
+      drop-shadow(0 0 38px rgb(124 18 200 / 0.3));
+    animation: wordmark-glow 4.5s ease-in-out infinite;
+  }
+}
+
+@keyframes wordmark-glow {
+  0%, 100% {
+    filter:
+      drop-shadow(0 0 6px rgb(156 31 240 / 0.5))
+      drop-shadow(0 0 18px rgb(140 20 224 / 0.4))
+      drop-shadow(0 0 38px rgb(124 18 200 / 0.26));
+  }
+  50% {
+    filter:
+      drop-shadow(0 0 9px rgb(180 92 247 / 0.7))
+      drop-shadow(0 0 26px rgb(156 31 240 / 0.55))
+      drop-shadow(0 0 52px rgb(140 20 224 / 0.4));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-top {
+    animation: none !important;
+  }
+}
+
 /* ------------------------------------------------------------- components */
 
 .btn {

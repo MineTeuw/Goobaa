@@ -83,10 +83,14 @@ export default function Navbar({ discordUrl, clientName, downloadEnabled, versio
             className="flex shrink-0 items-center gap-2.5"
             aria-label={`${clientName} home`}
           >
-            <Logo variant="mark" width={scrolled ? 30 : 34} priority className="transition-all duration-300" />
-            <span className="hidden sm:block">
-              <Logo width={scrolled ? 108 : 122} priority className="transition-all duration-300" />
-            </span>
+            <Logo
+              label={clientName}
+              priority
+              className={cn(
+                "transition-all duration-300",
+                scrolled ? "text-[19px]" : "text-[22px]"
+              )}
+            />
           </a>
 
           <ul className="hidden items-center gap-1 lg:flex">

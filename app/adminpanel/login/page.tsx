@@ -30,8 +30,8 @@ export default async function AdminLoginPage({ searchParams }: LoginPageProps) {
       <div className="w-full max-w-sm">
         <div className="admin-card p-6 sm:p-7">
           <div className="flex flex-col items-center text-center">
-            <Logo variant="mark" width={54} priority />
-            <h1 className="mt-5 font-display text-xl font-semibold tracking-tight text-mist-50">
+            <Logo className="text-[34px]" priority />
+            <h1 className="mt-6 font-display text-xl font-semibold tracking-tight text-mist-50">
               Admin panel
             </h1>
             <p className="mt-1.5 text-[13px] text-mist-400">

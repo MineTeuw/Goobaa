@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { ArrowRightIcon, CheckIcon, DownloadIcon, FabricIcon, JavaIcon } from "@/components/icons";
+import Logo from "@/components/ui/logo";
 import { cn, formatBytes, formatDate, noteLines } from "@/lib/format";
 import type { PublicRelease, SiteSettings } from "@/lib/types";
 
@@ -42,16 +43,13 @@ export default function Hero({ settings, release }: HeroProps) {
             </div>
 
             <div
-              className="mt-7 w-full max-w-[560px] animate-[rise_0.75s_cubic-bezier(0.22,1,0.36,1)_both]"
+              className="mt-8 flex animate-[rise_0.75s_cubic-bezier(0.22,1,0.36,1)_both] justify-center sm:justify-start"
               style={{ animationDelay: "140ms" }}
             >
-              <Image
-                src="/assets/logo.png"
-                alt="Gooba Client"
-                width={560}
-                height={261}
+              <Logo
+                label={settings.clientName}
                 priority
-                className="h-auto w-full max-w-[520px] drop-shadow-[0_18px_50px_rgba(156,31,240,0.45)]"
+                className="text-[clamp(2.75rem,11vw,5.5rem)]"
               />
             </div>
 

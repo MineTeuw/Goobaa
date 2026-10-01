@@ -15,17 +15,18 @@ export async function getSession(): Promise<SessionPayload | null> {
   if (!config.ready) return null;
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
-  return verifySessionToken(token, config.secret);
+  return verifySessionToken(token, config.sessionKey);
 }
 
 export async function isAuthenticated(): Promise<boolean> {
   return (await getSession()) !== null;
 }
 
-export async function setSessionCookie(user: string): Promise<void> {
+export async function setSessionCookie(): Promise<void> {
   const config = getAuthConfig();
+  if (!config.ready) throw new Error("setSessionCookie called without a configured password");
   const store = await cookies();
-  store.set(SESSION_COOKIE, createSessionToken(user, config.secret), {
+  store.set(SESSION_COOKIE, createSessionToken(config.sessionKey), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

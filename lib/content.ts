@@ -69,7 +69,7 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
 export type ShowcaseItem = {
   id: string;
   title: string;
-  category: "Modules" | "Interface" | "Details";
+  category: "Modules" | "Interface" | "Website" | "Details";
   blurb: string;
   src: string;
   thumb: string;
@@ -111,7 +111,29 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/assets/hud.webp",
     thumb: "/assets/hud-640.webp",
     width: 1200,
-    height: 900,
+    height: 732,
+  },
+  {
+    id: "frontpage",
+    title: "Frontpage",
+    category: "Website",
+    blurb:
+      "The frontpage you are reading right now: hero, feature breakdown, showcase, install steps and the changelog, all on one page with no page reloads.",
+    src: "/assets/homepage.webp",
+    thumb: "/assets/homepage-640.webp",
+    width: 1700,
+    height: 1022,
+  },
+  {
+    id: "gui",
+    title: "Client GUI",
+    category: "Interface",
+    blurb:
+      "The full Gooba GUI in-game. Modules on the left, your settings on the right, everything reachable without leaving the screen.",
+    src: "/assets/gui.webp",
+    thumb: "/assets/gui.webp",
+    width: 607,
+    height: 362,
   },
 ];
 

@@ -21,7 +21,6 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
       <AdminSidebar
         clientName={site.store.settings.clientName}
         version={site.release.version}
-        user={session.user}
         logout={logoutAction}
         writable={writable}
       />

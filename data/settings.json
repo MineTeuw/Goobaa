@@ -48,15 +48,8 @@
     }
   ],
   "downloads": {
-    "total": 1,
+    "total": 0,
     "persistent": true,
-    "recent": [
-      {
-        "at": "2026-09-30T17:28:50.188Z",
-        "releaseId": "r-1-0-0",
-        "version": "1.0.0",
-        "fileName": "Gooba-Client.jar"
-      }
-    ]
+    "recent": []
   }
 }

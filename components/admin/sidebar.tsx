@@ -28,12 +28,11 @@ const LINKS = [
 type SidebarProps = {
   clientName: string;
   version: string;
-  user: string;
   logout: () => Promise<void>;
   writable: boolean;
 };
 
-export default function AdminSidebar({ clientName, version, user, logout, writable }: SidebarProps) {
+export default function AdminSidebar({ clientName, version, logout, writable }: SidebarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -113,9 +112,9 @@ export default function AdminSidebar({ clientName, version, user, logout, writab
 
           <div className="admin-card p-3.5">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mist-500">
-              Signed in as
+              Signed in
             </p>
-            <p className="mt-1.5 truncate text-xs text-mist-200">{user}</p>
+            <p className="mt-1.5 truncate text-xs text-mist-200">Administrator</p>
           </div>
 
           <Link

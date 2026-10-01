@@ -25,8 +25,7 @@ export default async function AdminSettingsPage() {
         <h2 className="font-display text-sm font-semibold text-mist-50">Environment</h2>
         <dl className="mt-3 divide-y divide-white/[0.05]">
           {[
-            { label: "Admin username", value: auth.username || "not set" },
-            { label: "Session secret", value: auth.ready ? "configured" : "missing" },
+            { label: "Admin password", value: auth.ready ? "configured" : "missing" },
             { label: "Filesystem", value: writable ? "writable" : "read-only" },
             { label: "Data source", value: data.live ? "public/downloads (live)" : "build-time manifest" },
           ].map((row) => (
@@ -44,8 +43,9 @@ export default async function AdminSettingsPage() {
           </ul>
         ) : null}
         <p className="admin-hint mt-3">
-          Passwords and session secrets are never stored in the repository — set them as environment variables
-          on the host.
+          The admin password is never stored in the repository — set it as{" "}
+          <code className="font-mono">ADMIN_PASSWORD</code> on the host. Changing it also signs every active
+          session out.
         </p>
       </section>
     </div>

@@ -4,20 +4,19 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { clearAttempts, getAuthConfig, isRateLimited, registerFailedAttempt, verifyCredentials } from "@/lib/auth";
+import { clearAttempts, getAuthConfig, isRateLimited, registerFailedAttempt, verifyPassword } from "@/lib/auth";
 import { requireSession, setSessionCookie, clearSessionCookie } from "@/lib/session";
 import { getRelease, readStore, removeRelease, setPublishedRelease, updateStore } from "@/lib/store";
 import { clean, cleanMultiline, isIsoDate, isJarName, isVersion, safeUrl, toInt } from "@/lib/validate";
 import type { ActionResult, Release, SocialLink } from "@/lib/types";
 
-const LOGIN_FAIL = "Incorrect username or password.";
+const LOGIN_FAIL = "Incorrect password.";
 
 /* -------------------------------------------------------------------------- */
 /* auth                                                                       */
 /* -------------------------------------------------------------------------- */
 
 export async function loginAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  const username = clean(formData.get("username"), 128);
   const password = typeof formData.get("password") === "string" ? String(formData.get("password")) : "";
   const next = clean(formData.get("next"), 200) || "/adminpanel";
   const headersList = await headers();
@@ -25,13 +24,13 @@ export async function loginAction(_prev: ActionResult, formData: FormData): Prom
     headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     headersList.get("x-real-ip") ||
     "local";
-  const key = `${ip}:${username.toLowerCase()}`;
+  const key = `admin:${ip}`;
 
   const config = getAuthConfig();
   if (!config.ready) {
     return {
       ok: false,
-      message: "Admin access is not configured yet. Set ADMIN_USERNAME, ADMIN_PASSWORD and SESSION_SECRET in your environment.",
+      message: "Admin access is not configured yet. Set ADMIN_PASSWORD in your environment.",
     };
   }
 
@@ -39,14 +38,14 @@ export async function loginAction(_prev: ActionResult, formData: FormData): Prom
     return { ok: false, message: "Too many attempts. Wait a few minutes and try again." };
   }
 
-  if (!verifyCredentials(username, password)) {
+  if (!verifyPassword(password)) {
     registerFailedAttempt(key);
     await new Promise((resolve) => setTimeout(resolve, 350));
     return { ok: false, message: LOGIN_FAIL };
   }
 
   clearAttempts(key);
-  await setSessionCookie(username);
+  await setSessionCookie();
   redirect(next.startsWith("/") ? next : "/adminpanel");
 }
 

@@ -1,10 +1,10 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const SESSION_COOKIE = "gooba_admin_session";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12; // 12h
+export const MIN_PASSWORD_LENGTH = 12;
 
 export type SessionPayload = {
-  user: string;
   exp: number;
   iat: number;
   nonce: string;
@@ -17,33 +17,38 @@ function env(name: string): string {
 
 export type AuthConfig = {
   ready: boolean;
-  username: string;
   password: string;
-  secret: string;
+  /** Signing key derived from the password - see getAuthConfig(). */
+  sessionKey: string;
   problems: string[];
 };
+
+/**
+ * The admin panel is password-only. `ADMIN_PASSWORD` is the single secret, so the
+ * session cookie is signed with a key derived from it instead of a second variable.
+ * Rotating the password therefore also invalidates every existing session.
+ */
+function deriveSessionKey(password: string): string {
+  return createHash("sha256").update(`gooba-admin-session\0${password}`).digest("base64url");
+}
 
 /**
  * Admin credentials come from the environment only - never from client code,
  * never from the repository. Missing or weak config fails closed.
  */
 export function getAuthConfig(): AuthConfig {
-  const username = env("ADMIN_USERNAME");
   const password = env("ADMIN_PASSWORD");
-  const secret = env("SESSION_SECRET");
   const problems: string[] = [];
 
-  if (!username) problems.push("ADMIN_USERNAME is not set");
   if (!password) problems.push("ADMIN_PASSWORD is not set");
-  if (password && password.length < 8) problems.push("ADMIN_PASSWORD must be at least 8 characters");
-  if (!secret) problems.push("SESSION_SECRET is not set");
-  if (secret && secret.length < 32) problems.push("SESSION_SECRET must be at least 32 characters");
+  if (password && password.length < MIN_PASSWORD_LENGTH) {
+    problems.push(`ADMIN_PASSWORD must be at least ${MIN_PASSWORD_LENGTH} characters`);
+  }
 
   return {
     ready: problems.length === 0,
-    username,
     password,
-    secret,
+    sessionKey: password ? deriveSessionKey(password) : "",
     problems,
   };
 }
@@ -67,10 +72,10 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(bufA, bufB);
 }
 
-export function createSessionToken(user: string, secret: string, maxAge = SESSION_MAX_AGE_SECONDS): string {
+export function createSessionToken(secret: string, maxAge = SESSION_MAX_AGE_SECONDS): string {
+  if (!secret) throw new Error("createSessionToken requires a signing key");
   const now = Math.floor(Date.now() / 1000);
   const payload: SessionPayload = {
-    user,
     iat: now,
     exp: now + maxAge,
     nonce: randomBytes(9).toString("base64url"),
@@ -92,17 +97,15 @@ export function verifySessionToken(token: string | undefined | null, secret: str
   } catch {
     return null;
   }
-  if (!payload || typeof payload.exp !== "number" || typeof payload.user !== "string") return null;
+  if (!payload || typeof payload.exp !== "number" || typeof payload.iat !== "number") return null;
   if (payload.exp * 1000 <= Date.now()) return null;
   return payload;
 }
 
-export function verifyCredentials(username: string, password: string): boolean {
+export function verifyPassword(password: string): boolean {
   const config = getAuthConfig();
   if (!config.ready) return false;
-  const userOk = safeEqual(username, config.username);
-  const passOk = safeEqual(password, config.password);
-  return userOk && passOk;
+  return safeEqual(password, config.password);
 }
 
 /* -------------------------------------------------------------------------- */

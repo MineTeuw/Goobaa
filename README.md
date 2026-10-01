@@ -20,22 +20,16 @@ Fill in `.env` before using the admin panel:
 
 | Variable              | Purpose                                                        |
 | --------------------- | -------------------------------------------------------------- |
-| `ADMIN_USERNAME`      | Admin login name                                                |
-| `ADMIN_PASSWORD`      | Admin password (min 8 characters)                               |
-| `SESSION_SECRET`      | HMAC secret for the session cookie (min 32 characters)          |
+| `ADMIN_PASSWORD`      | The only admin credential (min 12 characters)                  |
 | `NEXT_PUBLIC_SITE_URL` | Absolute origin used for metadata, sitemap and OG tags           |
 
+The admin panel is password-only — there is no username and no separate session secret.
 `NEXT_PUBLIC_*` values are inlined at build time, so set it on the build host (Vercel
-project settings) rather than only at runtime. `ADMIN_*` and `SESSION_SECRET` are read
-on the server at request time and must never be exposed to the client.
+project settings) rather than only at runtime. `ADMIN_PASSWORD` is read on the server at
+request time and must never be exposed to the client. The session cookie is signed with an
+HMAC key derived from it, so changing the password signs out every active session.
 
-Generate a session secret with:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
-```
-
-Auth fails closed: with a missing or weak variable the login page explains exactly what
+Auth fails closed: with a missing or weak password the login page explains exactly what
 is wrong and no session can be created. Credentials are never stored in the repository.
 
 ## Commands
@@ -134,8 +128,8 @@ scripts/
 
 ## Security notes
 
-- Sessions are HMAC-SHA256 signed, `httpOnly`, `sameSite=lax`, `secure` in production,
-  12 hour expiry, with a per-IP+username attempt limit.
+- Sessions are HMAC-SHA256 signed (key derived from `ADMIN_PASSWORD`), `httpOnly`,
+  `sameSite=lax`, `secure` in production, 12 hour expiry, with a per-IP attempt limit.
 - All admin server actions re-verify the session before touching data.
 - All user input is length-limited and sanitised in `lib/validate.ts`; only `https://`
   (or site-relative) URLs survive.

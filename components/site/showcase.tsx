@@ -7,16 +7,17 @@ import { CloseIcon, ExpandIcon } from "@/components/icons";
 import { SHOWCASE_ITEMS } from "@/lib/content";
 import { cn } from "@/lib/format";
 
-const FILTERS = ["All", "Modules", "Interface", "Details"] as const;
+const FILTERS = ["All", "Modules", "Interface", "Website", "Details"] as const;
 
 export default function Showcase() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [lightbox, setLightbox] = useState<string | null>(null);
 
-  const items = SHOWCASE_ITEMS.filter(
-    (item) => filter === "All" || item.category === filter
-  );
+  const items = SHOWCASE_ITEMS.filter((item) => {
+    return filter === "All" || item.category === filter;
+  });
   const featured = SHOWCASE_ITEMS.find((item) => item.featured) ?? SHOWCASE_ITEMS[0];
+  const list = items.filter((item) => item.id !== featured.id);
   const active = SHOWCASE_ITEMS.find((item) => item.id === lightbox) ?? null;
 
   const close = useCallback(() => setLightbox(null), []);
@@ -109,35 +110,39 @@ export default function Showcase() {
           </button>
 
           <div className="flex flex-col gap-5">
-            {items
-              .filter((item) => item.id !== featured.id)
-              .map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setLightbox(item.id)}
-                  className="group panel card-hover flex items-center gap-4 overflow-hidden p-4 text-left"
-                >
-                  <span className="relative block w-28 shrink-0 overflow-hidden rounded-2xl border border-white/[0.07] sm:w-32">
-                    <Image
-                      src={item.thumb}
-                      alt=""
-                      width={item.width}
-                      height={item.height}
-                      className="h-auto w-full"
-                    />
+            {list.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setLightbox(item.id)}
+                className="group panel card-hover flex items-center gap-4 overflow-hidden p-4 text-left"
+              >
+                <span className="relative block w-28 shrink-0 overflow-hidden rounded-2xl border border-white/[0.07] sm:w-32">
+                  <Image
+                    src={item.thumb}
+                    alt=""
+                    width={item.width}
+                    height={item.height}
+                    className="h-auto w-full"
+                  />
+                </span>
+                <span className="min-w-0">
+                  <span className="chip !px-2 !py-0.5 !text-[10px]">{item.category}</span>
+                  <span className="mt-2 block font-display text-base font-semibold text-mist-50">
+                    {item.title}
                   </span>
-                  <span className="min-w-0">
-                    <span className="chip !px-2 !py-0.5 !text-[10px]">{item.category}</span>
-                    <span className="mt-2 block font-display text-base font-semibold text-mist-50">
-                      {item.title}
-                    </span>
-                    <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-mist-400">
-                      {item.blurb}
-                    </span>
+                  <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-mist-400">
+                    {item.blurb}
                   </span>
-                </button>
-              ))}
+                </span>
+              </button>
+            ))}
+
+            {items.some((item) => item.id === featured.id) && list.length === 0 ? (
+              <p className="text-[13px] leading-relaxed text-mist-400">
+                That is the only {filter.toLowerCase()} shot so far — it is the large screenshot above.
+              </p>
+            ) : null}
 
             <div className="panel flex-1 p-5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mist-500">

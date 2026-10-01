@@ -33,27 +33,11 @@ export default function LoginForm({ next, configured, problems }: LoginFormProps
             </ul>
             <p className="mt-2 text-warn/80">
               Copy <code className="font-mono">.env.example</code> to <code className="font-mono">.env</code>{" "}
-              and fill in the values.
+              and set <code className="font-mono">ADMIN_PASSWORD</code>.
             </p>
           </div>
         </div>
       )}
-
-      <div>
-        <label className="admin-label" htmlFor="username">
-          Username
-        </label>
-        <input
-          id="username"
-          name="username"
-          type="text"
-          autoComplete="username"
-          required
-          maxLength={128}
-          className="admin-input"
-          placeholder="admin"
-        />
-      </div>
 
       <div>
         <label className="admin-label" htmlFor="password">
@@ -64,6 +48,7 @@ export default function LoginForm({ next, configured, problems }: LoginFormProps
           name="password"
           type="password"
           autoComplete="current-password"
+          autoFocus
           required
           maxLength={256}
           className="admin-input"

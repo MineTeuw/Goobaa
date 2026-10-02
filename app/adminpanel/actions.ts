@@ -5,8 +5,10 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { clearAttempts, getAuthConfig, isRateLimited, registerFailedAttempt, verifyPassword } from "@/lib/auth";
+import { formatBytes } from "@/lib/format";
 import { requireSession, setSessionCookie, clearSessionCookie } from "@/lib/session";
-import { getRelease, readStore, removeRelease, setPublishedRelease, updateStore } from "@/lib/store";
+import { getPublishedRelease, getRelease, readStore, removeRelease, setPublishedRelease, updateStore } from "@/lib/store";
+import { clearRemoteStats, deleteJar, putJar } from "@/lib/storage";
 import { clean, cleanMultiline, isIsoDate, isJarName, isVersion, safeUrl, toInt } from "@/lib/validate";
 import type { ActionResult, Release, SocialLink } from "@/lib/types";
 
@@ -214,6 +216,125 @@ export async function saveReleaseAction(_prev: ActionResult, formData: FormData)
     ok: true,
     message: existing ? `Release v${release.version} updated.` : `Release v${release.version} created.`,
   };
+}
+
+/* -------------------------------------------------------------------------- */
+/* jar uploads                                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Accepts a .jar, stores it in Supabase (or the local folder as a fallback) and
+ * registers a draft release pointing at it, so publishing is one extra click.
+ */
+export async function uploadJarAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  await requireSession("/adminpanel/files");
+
+  const upload = formData.get("jar");
+  if (!(upload instanceof File) || upload.size === 0) {
+    return { ok: false, message: "Choose a .jar file first." };
+  }
+
+  const rawName = upload.name || "Gooba-Client.jar";
+  const bytes = new Uint8Array(await upload.arrayBuffer());
+  const result = await putJar(rawName, bytes);
+
+  if (!result.ok) {
+    return { ok: false, message: result.message };
+  }
+
+  const version = clean(formData.get("version"), 32) || `build-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}`;
+  const minecraftVersion = clean(formData.get("minecraftVersion"), 32);
+  const loader = clean(formData.get("loader"), 32);
+  const notes = cleanMultiline(formData.get("notes"), 2000);
+  const publishNow = formData.get("publish") === "on";
+
+  const store = await readStore();
+  const alreadyKnown = getRelease(store, result.file.name) ?? store.releases.find((r) => r.fileName === result.file.name);
+
+  const release: Release = {
+    id: clean(formData.get("id"), 40) || alreadyKnown?.id || `r-${Date.now().toString(36)}`,
+    version: isVersion(version) ? version : store.settings.version,
+    minecraftVersion: minecraftVersion || store.settings.minecraftVersion,
+    loader: loader || store.settings.loader,
+    fileName: result.file.name,
+    fileSize: result.file.size,
+    releaseDate: new Date().toISOString().slice(0, 10),
+    notes,
+    published: publishNow,
+    featured: publishNow,
+  };
+
+  const saved = await updateStore((current) => {
+    const cleared = release.published
+      ? current.releases.map((r) => ({ ...r, published: false }))
+      : current.releases;
+    const withoutDuplicate = cleared.filter(
+      (r) => r.fileName !== release.fileName && r.id !== release.id
+    );
+    return { ...current, releases: [...withoutDuplicate, release] };
+  });
+
+  if (!saved.ok) {
+    // The JAR is already stored, so tell the truth instead of pretending it failed.
+    return {
+      ok: false,
+      message: `The JAR was uploaded to ${result.backend}, but the release record could not be saved: ${readOnlyMessage(saved.reason)}`,
+    };
+  }
+
+  revalidatePath("/", "layout");
+  return {
+    ok: true,
+    message: `${result.file.name} (${formatBytes(result.file.size ?? 0)}) uploaded to ${result.backend}.${publishNow ? " It is live now." : " It is a draft - publish it from the release page."}`,
+  };
+}
+
+export async function deleteJarAction(formData: FormData): Promise<void> {
+  await requireSession("/adminpanel/files");
+  const name = clean(formData.get("name"), 120);
+
+  const store = await readStore();
+  const published = getPublishedRelease(store);
+  if (published && published.fileName.toLowerCase() === name.toLowerCase()) {
+    redirect(
+      `/adminpanel/files?error=${encodeURIComponent("That JAR is the live download. Publish another release before deleting it.")}`
+    );
+  }
+
+  const result = await deleteJar(name);
+  if (!result.ok) {
+    redirect(`/adminpanel/files?error=${encodeURIComponent(result.message ?? "Could not delete that file.")}`);
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/adminpanel/files?deleted=1");
+}
+
+export async function resetCounterAction(formData: FormData): Promise<void> {
+  await requireSession("/adminpanel/downloads");
+  const confirm = formData.get("confirm") === "on";
+  if (!confirm) {
+    redirect(`/adminpanel/downloads?error=${encodeURIComponent("Tick the confirmation box to reset the counter.")}`);
+  }
+
+  const remote = await clearRemoteStats();
+  const local = await updateStore((current) => ({
+    ...current,
+    downloads: { total: 0, persistent: true, recent: [] },
+  }));
+
+  if (!remote && !local.ok) {
+    redirect(
+      `/adminpanel/downloads?error=${encodeURIComponent(
+        remote
+          ? "Supabase rejected the reset."
+          : "Nothing to reset: configure Supabase or run on a writable host."
+      )}`
+    );
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/adminpanel/downloads?reset=1");
 }
 
 export async function publishReleaseAction(formData: FormData): Promise<void> {

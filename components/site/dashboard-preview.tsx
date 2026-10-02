@@ -209,10 +209,10 @@ export default function DashboardPreview({ settings, release }: DashboardPreview
                   <span className="chip !px-2 !py-0.5 !text-[10px]">live</span>
                 </div>
                 <Image
-                  src="/assets/client.webp"
-                  alt="Gooba Client interface preview"
-                  width={560}
-                  height={360}
+                  src="/assets/combat-modules.webp"
+                  alt="Gooba Client combat module list preview"
+                  width={752}
+                  height={444}
                   className="h-auto w-full"
                 />
               </div>

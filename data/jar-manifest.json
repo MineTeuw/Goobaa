@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-10-01T15:25:19.686Z",
+  "generatedAt": "2026-10-02T16:09:49.044Z",
   "downloadPath": "/downloads",
   "files": [
     {
       "name": "Gooba-Client.jar",
       "size": 19751682,
       "sha256": "98e38c38d2ffac8f7b769e3fd4e4fde1c4b9e54f68e68dc82d6ef73ef29acd06",
-      "modifiedAt": "2026-09-30T14:55:55.839Z"
+      "modifiedAt": "2026-10-02T07:13:01.473Z"
     }
   ]
 }

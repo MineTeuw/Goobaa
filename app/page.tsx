@@ -1,7 +1,7 @@
 import Announcement from "@/components/site/announcement";
 import Compatibility from "@/components/site/compatibility";
+import ClientPreview from "@/components/site/client-preview";
 import CommunityCta from "@/components/site/cta";
-import DashboardPreview from "@/components/site/dashboard-preview";
 import DownloadSection from "@/components/site/download-section";
 import Faq from "@/components/site/faq";
 import Features from "@/components/site/features";
@@ -34,24 +34,25 @@ export default async function HomePage() {
       <main id="main">
         <Hero settings={settings} release={release} />
 
-        <section className="pb-20 sm:pb-28">
+        <Features />
+
+        <section id="preview" className="relative scroll-mt-28 pb-20 sm:pb-28">
           <div className="container-page">
             <Reveal>
               <SectionHeading
-                eyebrow="Client dashboard"
-                title="Everything about the build, in one place"
-                description="Version, loader, file details and module state — the same information you need before and after downloading."
+                eyebrow="Try it here"
+                title="Open the client before you download it"
+                description="The full module list from the real client, rebuilt in the browser. Switch categories, flip toggles, open a module's settings — nothing is installed and nothing is sent anywhere."
               />
             </Reveal>
             <Reveal delay={90}>
               <div className="mt-12">
-                <DashboardPreview settings={settings} release={release} />
+                <ClientPreview />
               </div>
             </Reveal>
           </div>
         </section>
 
-        <Features />
         <Showcase />
         <Installation release={release} />
         <DownloadSection settings={settings} release={release} />

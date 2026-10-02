@@ -3,6 +3,7 @@ import path from "node:path";
 
 import seed from "@/data/settings.json";
 import { DEFAULT_JAR_NAME, DEFAULT_RELEASES, DEFAULT_SETTINGS } from "./defaults";
+import { readRemoteReleases, writeRemoteReleases } from "./storage";
 import type { DownloadLogEntry, Release, SiteSettings, StoreData } from "./types";
 import { clean, cleanMultiline, isIsoDate, isJarName, isVersion, safeUrl, toInt } from "./validate";
 
@@ -114,14 +115,24 @@ function cloneSeed(): StoreData {
 }
 
 export async function readStore(): Promise<StoreData> {
+  let base: StoreData;
   try {
     const raw = await fs.readFile(DATA_FILE, "utf8");
-    return withMemoryOverlay(normalizeStore(JSON.parse(raw)));
+    base = normalizeStore(JSON.parse(raw));
   } catch {
     // No local data file (fresh checkout) or unreadable JSON:
     // fall back to the bundled seed that ships with the deployment.
-    return withMemoryOverlay(normalizeStore(cloneSeed()));
+    base = normalizeStore(cloneSeed());
   }
+
+  // Supabase holds the live release list so the admin panel works on a
+  // read-only host. Falls back silently to the bundled releases.
+  const remote = await readRemoteReleases();
+  if (remote && remote.length > 0) {
+    base = normalizeStore({ ...base, releases: remote });
+  }
+
+  return withMemoryOverlay(base);
 }
 
 let writableCache: boolean | null = null;
@@ -165,12 +176,22 @@ export async function writeStore(next: StoreData): Promise<SaveResult> {
   }
 }
 
+/**
+ * Apply a change. The local JSON file is written when possible; the Supabase
+ * release table is always kept in sync so release changes also work on a
+ * read-only deployment. Either one being writable is enough.
+ */
 export async function updateStore(
   mutate: (current: StoreData) => StoreData | Promise<StoreData>,
 ): Promise<SaveResult> {
   const current = await readStore();
   const next = normalizeStore(await mutate(current));
-  return writeStore(next);
+
+  const local = await writeStore(next);
+  const remote = await writeRemoteReleases(next.releases);
+
+  if (local.ok || remote) return { ok: true };
+  return { ok: false, reason: local.reason === "error" ? "error" : "read-only" };
 }
 
 /* -------------------------------------------------------------------------- */

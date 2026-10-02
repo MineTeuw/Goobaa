@@ -57,9 +57,23 @@ export default function Hero({ settings, release }: HeroProps) {
               className="mt-7 max-w-xl text-base leading-relaxed text-mist-300 animate-[rise_0.75s_cubic-bezier(0.22,1,0.36,1)_both] sm:text-lg"
               style={{ animationDelay: "220ms" }}
             >
-              {settings.tagline} A single <span className="text-mist-100">.jar</span> for Fabric
-              {" "}{release.minecraftVersion} — combat, movement, visual and utility modules with an
-              in-game config, built to stay out of your way.
+              {settings.tagline} Its headline feature is{" "}
+              <span className="text-mist-100">Base &amp; Find</span> — the module that scans loaded
+              chunks and hands you every player base it can find, alongside combat, player, render and
+              misc modules in a single <span className="text-mist-100">.jar</span> for Fabric{" "}
+              {release.minecraftVersion}.
+            </p>
+
+            <p
+              className="mt-5 max-w-xl rounded-2xl border border-warn/25 bg-warn/[0.06] px-4 py-3 text-[12.5px] leading-relaxed text-mist-300 animate-[rise_0.75s_cubic-bezier(0.22,1,0.36,1)_both]"
+              style={{ animationDelay: "260ms" }}
+            >
+              <strong className="font-semibold text-warn">
+                This is a cheat client — 99% undetected, but you can still get banned.
+              </strong>{" "}
+              It is built for DonutSMP, where the base finder has already uncovered hundreds of
+              stashes, and it stays quiet on the servers it was written for. Detection is never
+              impossible though: if the server you play on forbids it, expect a kick or a ban.
             </p>
 
             <div
@@ -117,10 +131,10 @@ export default function Hero({ settings, release }: HeroProps) {
 
                 <div className="relative">
                   <Image
-                    src="/assets/client.webp"
-                    alt="Gooba Client interface running inside Minecraft"
-                    width={560}
-                    height={360}
+                    src="/assets/combat-modules.webp"
+                    alt="Gooba Client combat module list running inside Minecraft"
+                    width={752}
+                    height={444}
                     priority
                     className="h-auto w-full"
                   />

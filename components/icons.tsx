@@ -86,6 +86,24 @@ export function MovementIcon(props: IconProps) {
   );
 }
 
+export function UploadIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 16V4" />
+      <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
+      <path d="M4.5 15.5v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.5" />
+    </svg>
+  );
+}
+
+export function CloudIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M7 18.5A4 4 0 0 1 7 10.6a5.5 5.5 0 0 1 10.6-1.3A3.75 3.75 0 0 1 17.5 18.5H7Z" />
+    </svg>
+  );
+}
+
 export function SparklesIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>
@@ -255,6 +273,53 @@ export function JavaIcon(props: IconProps) {
     <svg {...base} {...props}>
       <path d="M8 20c1.5-2 1-3.5.5-5-.4-1.2.6-2.2 2-2.2 1.6 0 2.5 1 2.5 2.3 0 1.6-1.2 2-1.2 3.3 0 1.1 1 1.6 2.2 1.6" />
       <path d="M9.5 8.5c-.6-1.4-.2-2.6 1.2-3.4 1.6-.9 3.6-.4 4.4.9.6 1 .4 2 .1 3" opacity={0.55} />
+    </svg>
+  );
+}
+
+export function PersonIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0" />
+    </svg>
+  );
+}
+
+export function EyeIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="2.75" />
+    </svg>
+  );
+}
+
+export function DonutIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="7.5" />
+      <circle cx="12" cy="12" r="2.5" />
+    </svg>
+  );
+}
+
+export function PenIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M14.5 4.5 19 9 9.5 18.5 4.5 19.5l1-5 9-10Z" />
+      <path d="M13 6 17.5 10.5" opacity={0.6} />
+    </svg>
+  );
+}
+
+export function SlidersIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M5 7h2M11.5 7h7.5M5 12h10M18.5 12h0.5M5 17h1.5M11 17h8" />
+      <circle cx="9" cy="7" r="2" />
+      <circle cx="16.5" cy="12" r="2" />
+      <circle cx="8.5" cy="17" r="2" />
     </svg>
   );
 }

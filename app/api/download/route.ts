@@ -1,25 +1,25 @@
-import { createReadStream, promises as fs } from "node:fs";
-import path from "node:path";
+import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
 
-import { getJarFiles, resolveJar, downloadsDir } from "@/lib/jar";
 import { getPublishedRelease, readStore, recordDownload } from "@/lib/store";
+import { jarAccess, listJars, pickJar, recordRemoteDownload, staticDownloadPath } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
+const NO_STORE = { "cache-control": "no-store" };
 
 function problem(status: number, code: string, message: string) {
-  return Response.json({ ok: false, error: code, message }, { status, headers: JSON_HEADERS });
+  return Response.json({ ok: false, error: code, message }, { status, headers: NO_STORE });
 }
 
 /**
  * GET /api/download
  *
- * Resolves the currently published build and serves it as a download.
- *  - local / self-hosted node server: streams the file straight from disk
- *  - read-only hosts (Vercel): 302 to the static asset that ships with the build
+ * Resolves the published build and delivers it, counting the hit:
+ *  - Supabase  : 302 to a short-lived signed URL (their CDN serves the bytes)
+ *  - writable  : streams the JAR straight off disk
+ *  - read-only : 302 to the bundled static asset
  */
 export async function GET(request: Request) {
   const store = await readStore();
@@ -33,49 +33,67 @@ export async function GET(request: Request) {
     return problem(404, "no_release", "No Gooba Client release has been published yet.");
   }
 
-  const { files } = await getJarFiles();
-  const jar = resolveJar(files, release.fileName);
-
+  const { files } = await listJars();
+  const jar = pickJar(files, release.fileName);
   if (!jar) {
     return problem(
       404,
       "no_file",
-      "The published build is missing from the downloads folder. The site owner needs to add the JAR and deploy again."
+      "The published build is missing from storage. The site owner needs to upload the JAR again."
     );
   }
 
-  // Count the download only for real navigations, not for asset prefetches.
+  // Count real navigations only, not asset prefetches.
   const purpose = request.headers.get("sec-purpose") ?? request.headers.get("purpose");
   if (purpose !== "prefetch") {
-    await recordDownload(store, release).catch(() => undefined);
+    const entry = {
+      at: new Date().toISOString(),
+      releaseId: release.id,
+      version: release.version,
+      fileName: jar.name,
+    };
+    // Try the durable store first, then fall back to the bundled JSON/memory
+    // counter so a Supabase hiccup never loses the number silently.
+    const durable = await recordRemoteDownload(entry).catch(() => false);
+    if (!durable) {
+      await recordDownload(store, release).catch(() => undefined);
+    }
   }
 
-  const absolute = path.join(downloadsDir(), jar.name);
+  const access = await jarAccess(jar.name);
   const encodeName = encodeURIComponent(jar.name);
 
-  try {
-    const stat = await fs.stat(absolute);
-    if (!stat.isFile()) throw new Error("not a file");
+  if (access?.kind === "signed") {
+    return new Response(null, {
+      status: 302,
+      headers: { location: access.url, "cache-control": "private, no-store" },
+    });
+  }
 
-    const stream = createReadStream(absolute);
+  if (access?.kind === "stream") {
+    const stream = createReadStream(access.filePath);
     return new Response(Readable.toWeb(stream) as ReadableStream, {
       status: 200,
       headers: {
         "content-type": "application/java-archive",
-        "content-length": String(stat.size),
-        "content-disposition": `attachment; filename="${jar.name}"; filename*=UTF-8''${encodeName}`,
-        "cache-control": "public, max-age=0, must-revalidate",
+        "content-length": String(access.size),
+        "content-disposition": `attachment; filename="${access.fileName}"; filename*=UTF-8''${encodeName}`,
+        "cache-control": "private, no-store",
         "x-content-type-options": "nosniff",
       },
     });
-  } catch {
-    // Read-only deployment (Vercel): hand the file over to the CDN.
+  }
+
+  if (access?.kind === "static") {
     return new Response(null, {
       status: 302,
-      headers: {
-        location: `/downloads/${encodeName}`,
-        "cache-control": "no-store",
-      },
+      headers: { location: staticDownloadPath(jar.name), "cache-control": "no-store" },
     });
   }
+
+  return problem(
+    404,
+    "storage_unavailable",
+    "Storage did not return the file. The site owner needs to check the Supabase bucket."
+  );
 }

@@ -18,6 +18,7 @@ export default function Showcase() {
   });
   const featured = SHOWCASE_ITEMS.find((item) => item.featured) ?? SHOWCASE_ITEMS[0];
   const list = items.filter((item) => item.id !== featured.id);
+  const ordered = [featured, ...list];
   const active = SHOWCASE_ITEMS.find((item) => item.id === lightbox) ?? null;
 
   const close = useCallback(() => setLightbox(null), []);
@@ -53,10 +54,11 @@ export default function Showcase() {
               <span className="h-px w-6 bg-gradient-to-l from-transparent to-gooba-400" />
             </span>
             <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight text-mist-50 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-              The client, as it actually looks
+              Every module, as it actually looks
             </h2>
             <p className="mt-4 text-[0.95rem] leading-relaxed text-mist-300 sm:text-base">
-              Screenshots taken from a running Minecraft session with Gooba Client loaded. Click any image
+              Screenshots taken from a running Minecraft session with Gooba Client loaded. Base finding,
+              combat, player, render and misc modules, plus the interface and this website. Click any image
               to open it larger.
             </p>
           </div>
@@ -81,78 +83,84 @@ export default function Showcase() {
         </div>
 
         {/* featured */}
-        <div className="mt-12 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <button
-            type="button"
-            onClick={() => setLightbox(featured.id)}
-            className="group relative overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-900 text-left shadow-[0_40px_80px_-60px_rgba(0,0,0,1)] transition-colors duration-300 hover:border-gooba-500/30"
-          >
-            <Image
-              src={featured.src}
-              alt={`${featured.title} screenshot`}
-              width={featured.width}
-              height={featured.height}
-              className="h-auto w-full transition-transform duration-700 group-hover:scale-[1.02]"
-            />
-            <span className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/25 to-transparent" />
-            <span className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 sm:p-7">
-              <span className="chip w-fit !border-gooba-400/30 !bg-gooba-600/20 !text-gooba-200">
-                {featured.category}
-              </span>
-              <span className="font-display text-xl font-semibold tracking-tight text-white sm:text-2xl">
-                {featured.title}
-              </span>
-              <span className="line-clamp-2 max-w-xl text-sm text-mist-300">{featured.blurb}</span>
-            </span>
-            <span className="absolute right-4 top-4 grid size-9 place-items-center rounded-full border border-white/15 bg-ink-950/70 text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
-              <ExpandIcon className="size-4" />
-            </span>
-          </button>
-
-          <div className="flex flex-col gap-5">
-            {list.map((item) => (
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {ordered.map((item) =>
+            item.id === featured.id ? (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setLightbox(item.id)}
-                className="group panel card-hover flex items-center gap-4 overflow-hidden p-4 text-left"
+                className="group relative overflow-hidden rounded-3xl border border-white/[0.07] bg-ink-900 text-left shadow-[0_40px_80px_-60px_rgba(0,0,0,1)] transition-colors duration-300 hover:border-gooba-500/30 sm:col-span-2"
               >
-                <span className="relative block w-28 shrink-0 overflow-hidden rounded-2xl border border-white/[0.07] sm:w-32">
+                <Image
+                  src={item.src}
+                  alt={`${item.title} screenshot`}
+                  width={item.width}
+                  height={item.height}
+                  className="h-auto w-full transition-transform duration-700 group-hover:scale-[1.02]"
+                />
+                <span className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/25 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 sm:p-7">
+                  <span className="chip w-fit !border-gooba-400/30 !bg-gooba-600/20 !text-gooba-200">
+                    {item.category}
+                  </span>
+                  <span className="font-display text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                    {item.title}
+                  </span>
+                  <span className="line-clamp-3 max-w-xl text-sm leading-relaxed text-mist-300">
+                    {item.blurb}
+                  </span>
+                </span>
+                <span className="absolute right-4 top-4 grid size-9 place-items-center rounded-full border border-white/15 bg-ink-950/70 text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
+                  <ExpandIcon className="size-4" />
+                </span>
+              </button>
+            ) : (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setLightbox(item.id)}
+                className="group panel card-hover flex flex-col overflow-hidden text-left"
+              >
+                <span className="relative block aspect-[16/10] w-full overflow-hidden border-b border-white/[0.07]">
                   <Image
                     src={item.thumb}
                     alt=""
                     width={item.width}
                     height={item.height}
-                    className="h-auto w-full"
+                    className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                   />
+                  <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full border border-white/15 bg-ink-950/70 text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
+                    <ExpandIcon className="size-3.5" />
+                  </span>
                 </span>
-                <span className="min-w-0">
-                  <span className="chip !px-2 !py-0.5 !text-[10px]">{item.category}</span>
-                  <span className="mt-2 block font-display text-base font-semibold text-mist-50">
+                <span className="flex flex-1 flex-col p-4">
+                  <span className="chip w-fit !px-2 !py-0.5 !text-[10px]">{item.category}</span>
+                  <span className="mt-2.5 block font-display text-base font-semibold text-mist-50">
                     {item.title}
                   </span>
-                  <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-mist-400">
+                  <span className="mt-1.5 line-clamp-3 block text-xs leading-relaxed text-mist-400">
                     {item.blurb}
                   </span>
                 </span>
               </button>
-            ))}
+            )
+          )}
 
-            {items.some((item) => item.id === featured.id) && list.length === 0 ? (
-              <p className="text-[13px] leading-relaxed text-mist-400">
-                That is the only {filter.toLowerCase()} shot so far — it is the large screenshot above.
-              </p>
-            ) : null}
+          {items.some((item) => item.id === featured.id) && list.length === 0 ? (
+            <p className="text-[13px] leading-relaxed text-mist-400 sm:col-span-2 xl:col-span-3">
+              That is the only {filter.toLowerCase()} shot so far — it is the large screenshot above.
+            </p>
+          ) : null}
 
-            <div className="panel flex-1 p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mist-500">
-                Screenshot credits
-              </p>
-              <p className="mt-2 text-[13px] leading-relaxed text-mist-300">
-                Captured in a normal Minecraft session with Gooba Client loaded — default game settings,
-                no extra resource pack.
-              </p>
-            </div>
+          <div className="panel p-5 sm:col-span-2 xl:col-span-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mist-500">
+              Screenshot credits
+            </p>
+            <p className="mt-2 text-[13px] leading-relaxed text-mist-300">
+              Captured in a normal Minecraft session with Gooba Client loaded — default game settings,
+              no extra resource pack.
+            </p>
           </div>
         </div>
 

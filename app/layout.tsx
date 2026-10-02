@@ -27,14 +27,19 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Gooba Client — Modern Minecraft Client for Fabric 1.21.11",
+    default: "Gooba Client — Free Cheating Minecraft Client for Fabric 1.21.11 (Base Finder)",
     template: "%s | Gooba Client",
   },
   description:
-    "Gooba Client is a modern Minecraft client for Fabric. Built for Minecraft Java Edition 1.21.11 with combat, movement, visual and utility modules. Free download for Windows, macOS and Linux.",
+    "Gooba Client is a free cheating Minecraft client for Fabric 1.21.11. Its Base & Find module scans loaded chunks and locates player bases, alongside combat, player, render and misc modules. Free download for Windows, macOS and Linux.",
   applicationName: "Gooba Client",
   keywords: [
     "Gooba Client",
+    "cheating minecraft client",
+    "minecraft cheat client",
+    "minecraft base finder",
+    "find player bases",
+    "minecraft client download",
     "Minecraft client",
     "Minecraft Fabric mod",
     "Fabric 1.21.11",
@@ -50,16 +55,16 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "Gooba Client",
-    title: "Gooba Client — Modern Minecraft Client for Fabric 1.21.11",
+    title: "Gooba Client — Free Cheating Minecraft Client for Fabric 1.21.11 (Base Finder)",
     description:
-      "A modern Minecraft client built for Fabric. Minecraft Java Edition 1.21.11, free download, Windows, macOS and Linux.",
+      "A free cheating Minecraft client for Fabric 1.21.11 with a base-finding module that locates player bases, plus combat, player, render and misc modules.",
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Gooba Client" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gooba Client — Modern Minecraft Client for Fabric 1.21.11",
+    title: "Gooba Client — Free Cheating Minecraft Client for Fabric 1.21.11 (Base Finder)",
     description:
-      "A modern Minecraft client built for Fabric. Minecraft Java Edition 1.21.11, free download, Windows, macOS and Linux.",
+      "A free cheating Minecraft client for Fabric 1.21.11 with a base-finding module that locates player bases, plus combat, player, render and misc modules.",
     images: ["/opengraph-image"],
   },
   robots: {

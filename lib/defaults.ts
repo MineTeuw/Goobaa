@@ -4,7 +4,7 @@ export const DEFAULT_JAR_NAME = "Gooba-Client.jar";
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   clientName: "Gooba Client",
-  tagline: "A modern Minecraft client built for Fabric.",
+  tagline: "A free cheating Minecraft client built for Fabric.",
   version: "1.0.0",
   minecraftVersion: "1.21.11",
   loader: "Fabric",
@@ -13,13 +13,13 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   statusMessage: "All systems operational",
   downloadEnabled: true,
   downloadDescription:
-    "Gooba Client is a lightweight Fabric client for Minecraft Java Edition. Drop the JAR into your mods folder and launch the Fabric profile.",
+    "Gooba Client is a free cheating client for Minecraft Java Edition. Its Base & Find module locates player bases, and it ships combat, player, render and misc modules in one JAR. Drop it in your mods folder and launch the Fabric profile.",
   releaseNotes:
-    "Initial public release.\nâ€¢ Fabric module framework\nâ€¢ Configurable HUD and interface\nâ€¢ Combat, movement, visual and utility modules\nâ€¢ In-game config GUI",
+    "Initial public release.\n• Fabric module framework\n• Base & Find module to locate player bases\n• Combat, player, render and misc modules\n• Configurable HUD and interface\n• In-game config GUI",
   discordUrl: "https://discord.gg/TU9bHXyxQk",
   announcement: {
     enabled: false,
-    text: "Gooba Client v1.0.0 is live â€” download the latest build.",
+    text: "Gooba Client v1.0.0 is live — download the latest build.",
     link: "/download",
   },
   socials: [
@@ -39,7 +39,7 @@ export const DEFAULT_RELEASES: Release[] = [
     fileSize: null,
     releaseDate: "2026-01-01",
     notes:
-      "Initial public release.\nâ€¢ Fabric module framework\nâ€¢ Configurable HUD and interface\nâ€¢ Combat, movement, visual and utility modules\nâ€¢ In-game config GUI",
+      "Initial public release.\n• Fabric module framework\n• Base & Find module to locate player bases\n• Combat, player, render and misc modules\n• Configurable HUD and interface\n• In-game config GUI",
     published: true,
     featured: true,
   },

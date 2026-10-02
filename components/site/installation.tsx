@@ -2,6 +2,7 @@ import { ArrowRightIcon, CheckIcon, ExternalIcon } from "@/components/icons";
 import Accordion from "@/components/ui/accordion";
 import Reveal from "@/components/ui/reveal";
 import SectionHeading from "@/components/ui/section-heading";
+import InstallGuide from "@/components/site/install-guide";
 import { INSTALL_STEPS, TROUBLESHOOTING } from "@/lib/content";
 import type { PublicRelease } from "@/lib/types";
 
@@ -21,8 +22,12 @@ export default function Installation({ release }: InstallationProps) {
           <SectionHeading
             eyebrow="Installation"
             title="Get started with Gooba"
-            description="Four steps, no launcher, no account. You only need Fabric for the matching Minecraft version."
+            description="Pick your launcher below and follow the steps for it. You only need Fabric for the matching Minecraft version - most launchers install that for you."
           />
+        </Reveal>
+
+        <Reveal delay={60}>
+          <InstallGuide release={release} />
         </Reveal>
 
         <div className="mt-14 grid gap-5 md:grid-cols-2">

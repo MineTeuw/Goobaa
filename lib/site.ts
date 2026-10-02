@@ -1,5 +1,6 @@
-import { DOWNLOADS_DIRNAME, getJarFiles, resolveJar } from "./jar";
+import { DOWNLOADS_DIRNAME } from "./jar";
 import { getPublishedRelease, readStore } from "./store";
+import { listJars, pickJar, readRemoteStats, storageStatus, type DownloadStats } from "./storage";
 import type { JarFile, PublicRelease, StoreData } from "./types";
 
 /** Absolute origin used for metadata, sitemap entries and admin links. */
@@ -30,8 +31,8 @@ export async function getPublicRelease(): Promise<PublicRelease> {
   const store = await readStore();
   const settings = store.settings;
   const release = getPublishedRelease(store);
-  const { files } = await getJarFiles();
-  const jar = resolveJar(files, release?.fileName ?? null);
+  const { files } = await listJars();
+  const jar = pickJar(files, release?.fileName);
 
   return {
     version: release?.version ?? settings.version,
@@ -63,9 +64,39 @@ export type AdminData = {
   jarFiles: JarFile[];
   live: boolean;
   siteUrl: string;
+  storage: ReturnType<typeof storageStatus>;
+  stats: DownloadStats;
 };
 
 export async function getAdminData(): Promise<AdminData> {
-  const [store, release, jar] = await Promise.all([readStore(), getPublicRelease(), getJarFiles()]);
-  return { store, release, jarFiles: jar.files, live: jar.live, siteUrl: getSiteUrl() };
+  const [store, release, jars] = await Promise.all([readStore(), getPublicRelease(), listJars()]);
+  const remote = await readRemoteStats();
+
+  // The durable Supabase counter wins over the bundled JSON numbers so the
+  // total reflects every real download, including hits on older deployments.
+  const stats: DownloadStats = remote
+    ? {
+        ...remote,
+        // Keep the local recent log as a fallback tail when Supabase is fresh.
+        recent:
+          remote.recent.length > 0
+            ? remote.recent
+            : store.downloads.recent.slice(0, remote.recent.length),
+      }
+    : {
+        total: store.downloads.total,
+        recent: store.downloads.recent,
+        persistent: store.downloads.persistent,
+        backend: jars.backend,
+      };
+
+  return {
+    store,
+    release,
+    jarFiles: jars.files,
+    live: jars.live,
+    siteUrl: getSiteUrl(),
+    storage: storageStatus(),
+    stats,
+  };
 }
